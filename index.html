@@ -1,263 +1,275 @@
 <!DOCTYPE html>
-<html lang="ku">
+<html lang="ku" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ziman Platform - Smooth Experience</title>
+    <title>Ziman Platform - Ultra Responsive Royal</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@700;900&family=Playfair+Display:ital,wght@0,900;1,900&family=Poppins:wght@300;600;900&display=swap');
+
         :root {
-            --gold-primary: linear-gradient(135deg, #f9e29a 0%, #d4af37 50%, #a67c00 100%);
-            --bg-deep: #061626;
-            --glass-bg: rgba(255, 255, 255, 0.08);
-            --neon-gold: rgba(212, 175, 55, 0.8);
+            --deep-space: #010811;
+            --gold-leaf: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            --gold-text: #d4af37;
+            --kurd-red: #ED2024; --kurd-green: #278E43; --kurd-white: #FFFFFF; --kurd-sun: #FFD500;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
         body {
-            background: var(--bg-deep);
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Segoe UI', sans-serif;
-            overflow: hidden;
-            touch-action: none;
+            background-color: var(--deep-space);
+            height: 100vh; width: 100vw; overflow: hidden;
+            font-family: 'Poppins', 'Noto Sans Arabic', sans-serif;
+            color: white; display: flex; justify-content: center; align-items: center;
+            perspective: 1500px;
         }
 
-        .background-shimmer {
-            position: absolute;
-            width: 100%; height: 100%;
-            background: radial-gradient(circle at center, #1a3a5a 0%, #061626 100%);
-            z-index: -2;
+        canvas { position: absolute; top: 0; left: 0; transition: opacity 3s ease; }
+        #smokeCanvas { z-index: 60; pointer-events: none; }
+
+        #royalOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #020f21 0%, var(--deep-space) 100%);
+            z-index: 2000; display: flex; justify-content: center; align-items: center;
+            transition: 2s ease;
         }
 
-        .google-stage {
-            position: absolute;
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 90%;
-            animation: fadeOut 1s ease forwards 4s;
+        .ready-btn {
+            background: var(--gold-leaf); color: #000; border: none; 
+            padding: 15px 40px; font-size: 1.2rem; font-weight: 900; cursor: pointer;
+            box-shadow: 0 0 30px rgba(191, 149, 63, 0.4); 
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
         }
 
-        .google-logo { font-size: clamp(30px, 10vw, 50px); font-weight: bold; margin-bottom: 20px; }
-        .google-logo span:nth-child(1) { color: #4285F4; }
-        .google-logo span:nth-child(2) { color: #EA4335; }
-        .google-logo span:nth-child(3) { color: #FBBC05; }
-        .google-logo span:nth-child(4) { color: #4285F4; }
-        .google-logo span:nth-child(5) { color: #34A853; }
-        .google-logo span:nth-child(6) { color: #EA4335; }
-
-        .search-bar {
-            width: 100%;
-            max-width: 400px;
-            padding: 12px 20px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 30px;
-            color: white;
-            text-align: left;
+        #introStage { position: absolute; z-index: 100; text-align: center; width: 90%; transition: 1.5s; }
+        .g-branding { font-size: clamp(3rem, 10vw, 5rem); font-weight: 900; margin-bottom: 20px; }
+        .search-bar-premium {
+            max-width: 600px; width: 100%; height: 60px; margin: 0 auto;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 35px; display: flex; align-items: center; padding: 0 20px;
+            backdrop-filter: blur(15px);
         }
-        .search-bar::after {
-            content: "21 Sibatê çi ye..";
-            animation: typing 2s steps(15) forwards;
-            overflow: hidden; display: block; white-space: nowrap; width: 0;
-            font-size: 14px;
+        .typing-effect { font-size: clamp(0.9rem, 4vw, 1.4rem); color: #fcf6ba; border-right: 3px solid #d4af37; animation: caret 0.7s infinite; white-space: nowrap; }
+
+        #royalContent {
+            opacity: 0; transform: translateZ(-200px);
+            transition: 3s cubic-bezier(0.19, 1, 0.22, 1);
+            text-align: center; z-index: 50; width: 100%;
         }
 
-        .main-content {
-            opacity: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            animation: fadeIn 2s ease forwards 4.5s;
-            position: relative;
+        .letter-ring {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: min(80vw, 700px); height: min(80vw, 700px); 
+            animation: rotateRing 20s linear infinite; transition: opacity 2s ease;
         }
 
-        .message-container {
-            position: relative;
-            width: 85%;
-            max-width: 600px;
-            height: 150px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 20;
+        .char {
+            position: absolute; left: 50%; top: 50%; font-size: clamp(0.8rem, 3vw, 1.5rem);
+            color: rgba(212, 175, 55, 0.3); font-weight: 900;
+            transform-origin: 0 min(40vw, 350px);
         }
 
-        .kurdish-message {
-            position: absolute;
-            text-align: center;
-            background: var(--gold-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-size: clamp(20px, 6vw, 30px);
-            font-weight: 800;
-            line-height: 1.4;
-            filter: drop-shadow(0 0 10px rgba(212,175,55,0.3));
-            opacity: 0;
-            transition: opacity 1.5s ease-in-out, transform 1.5s ease-in-out;
-            transform: translateY(10px);
+        .royal-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 5rem); margin-bottom: 10px; }
+        .royal-subtitle { font-size: clamp(1rem, 4vw, 1.8rem); color: var(--gold-text); letter-spacing: 4px; }
+
+        #designerTag {
+            position: absolute; bottom: -100px; left: 50%;
+            transform: translateX(-50%); z-index: 100;
+            font-size: clamp(1rem, 5vw, 2rem); letter-spacing: 5px; color: #fff;
+            font-weight: 900; opacity: 0; text-align: center; width: 90%;
+            text-shadow: 0 0 30px #d4af37; transition: all 4s cubic-bezier(0.19, 1, 0.22, 1);
         }
 
-        .kurdish-message.active {
-            opacity: 1;
-            transform: translateY(0);
+        .flag-particle { position: absolute; top: -100px; width: 50px; height: 30px; display: flex; flex-direction: column; z-index: 10; }
+        .strip { flex: 1; }
+        .red { background: var(--kurd-red); }
+        .white { background: var(--kurd-white); display: flex; justify-content: center; align-items: center; }
+        .green { background: var(--kurd-green); }
+        .sun-disk { width: 8px; height: 8px; background: var(--kurd-sun); border-radius: 50%; }
+
+        @keyframes rotateRing { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes caret { 50% { border-color: transparent; } }
+        @keyframes fallAndRotate {
+            0% { transform: translateY(0) rotate(0); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(120vh) rotate(720deg); opacity: 0; }
         }
 
-        .orbit-system {
-            position: absolute;
-            width: min(85vw, 550px); 
-            height: min(85vw, 550px);
-            animation: rotateFull 40s linear infinite;
+        .show-now { opacity: 1 !important; transform: translateZ(0) !important; }
+        .fade-out { opacity: 0 !important; transition: 2s; }
+        .designer-final { 
+            bottom: 50% !important; 
+            transform: translate(-50%, 50%) scale(1.2) !important; 
+            opacity: 1 !important;
         }
 
-        .kurdish-letter {
-            position: absolute;
-            left: 50%; top: 50%;
-            font-size: clamp(10px, 3.5vw, 18px);
-            font-weight: bold;
-            color: rgba(212, 175, 55, 0.5);
-            animation: dropIn 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-        }
-
-        .floating-letter {
-            position: absolute;
-            color: #fff9e6;
-            font-weight: bold;
-            pointer-events: none;
-            z-index: -1;
-            text-shadow: 0 0 10px var(--neon-gold);
-            animation: floatLetters 12s linear infinite;
-            opacity: 0.3;
-        }
-
-        @keyframes typing { from { width: 0; } to { width: 100%; } }
-        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
-        @keyframes fadeIn { to { opacity: 1; } }
-        @keyframes rotateFull { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        
-        @keyframes dropIn {
-            0% { transform: translate(var(--x), -110vh); opacity: 0; }
-            100% { transform: translate(var(--x), var(--y)); opacity: 1; }
-        }
-
-        @keyframes floatLetters {
-            0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
-            20% { opacity: 0.3; }
-            80% { opacity: 0.3; }
-            100% { transform: translate(var(--mx), var(--my)) rotate(360deg); opacity: 0; }
-        }
-
-        .particle {
-            position: absolute;
-            background: #d4af37;
-            border-radius: 50%;
-            opacity: 0.1;
-            animation: floatBg 15s infinite;
-        }
-        @keyframes floatBg {
-            0% { transform: translateY(0); opacity: 0; }
-            100% { transform: translateY(-100vh); opacity: 0; }
+        @media (max-width: 600px) {
+            .ready-btn { padding: 12px 30px; font-size: 1rem; }
+            .search-bar-premium { height: 50px; }
+            .flag-particle { width: 40px; height: 25px; }
         }
     </style>
 </head>
 <body>
 
-    <div class="background-shimmer"></div>
+    <canvas id="mainCanvas"></canvas>
+    <canvas id="smokeCanvas"></canvas>
 
-    <div class="google-stage">
-        <div class="google-logo">
-            <span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>
-        </div>
-        <div class="search-bar"></div>
+    <div id="royalOverlay">
+        <button class="ready-btn" onclick="ignite()">Tu amadeyî?</button>
     </div>
 
-    <div class="main-content">
-        <div class="message-container">
-            <h1 class="kurdish-message active" id="msg-1">
-                Roja Zimanê Dayîk li gelê kurd û li tevahî cîhanê pîroz be
-            </h1>
-            <h1 class="kurdish-message" id="msg-2">
-                ڕۆژی جیهانیی زمانی دایک لە هەموو کوردێک و تەواوی جیهان پیرۆز بێت
-            </h1>
+    <div id="introStage">
+        <div class="g-branding">
+            <span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span>
         </div>
-        <div class="orbit-system" id="letterOrbit"></div>
+        <div class="search-bar-premium">
+            <span class="typing-effect" id="textTarget"></span>
+        </div>
     </div>
+
+    <div id="royalContent">
+        <div class="letter-ring" id="ring"></div>
+        <h1 class="royal-title" id="mainMsg">Roja Zimanê Dayîk</h1>
+        <h2 class="royal-subtitle" id="subMsg">21 Sibatê Pîroz Be</h2>
+    </div>
+
+    <div id="designerTag">DESIGN BY ROZÊRA XELÎL</div>
+
+    <audio id="bgm" loop>
+        <source src="kurdim.mp3" type="audio/mpeg">
+    </audio>
 
     <script>
-        const msg1 = document.getElementById('msg-1');
-        const msg2 = document.getElementById('msg-2');
-        let currentMsg = 1;
+        const canvas = document.getElementById('mainCanvas');
+        const sCanvas = document.getElementById('smokeCanvas');
+        const ctx = canvas.getContext('2d');
+        const sCtx = sCanvas.getContext('2d');
+        let width, height, flagInterval, slideInterval;
+        let particles = [], beams = [], smokeParticles = [];
 
-        setInterval(() => {
-            if (currentMsg === 1) {
-                msg1.classList.remove('active');
-                msg2.classList.add('active');
-                currentMsg = 2;
-            } else {
-                msg2.classList.remove('active');
-                msg1.classList.add('active');
-                currentMsg = 1;
-            }
-        }, 6000);
+        const phrases = [
+            {h1: "Roja Zimanê Dayîk li gelê kurd û li tevahî cîhanê pîroz be", h2: "21 Sibatê Pîroz Be"},
+            {h1: " ڕۆژی زمانی دایک لە گەلی کورد و هەموو جیهان پیرۆز بێت ", h2: " پیرۆز بێت"},
+            {h1: "Zimanê Me Nasnameya Me ye", h2: " زمانی ئێمە ناسنامەی ئێمەیە"},
+            {h1: "her bijî kurd ", h2: "HER BIJÎ KURDISTAN 👑"}
+        ];
 
-        function drawOrbit() {
-            const alphabet = ["A","B","C","Ç","D","E","Ê","F","G","H","I","Î","J","K","L","M","N","O","P","Q","R","S","Ş","T","U","Û","V","W","X","Y","Z"];
-            const orbit = document.getElementById('letterOrbit');
-            orbit.innerHTML = '';
-            
-            const orbitSize = Math.min(window.innerWidth * 0.85, 550);
-            const radius = orbitSize / 2;
-
-            alphabet.forEach((char, i) => {
-                const el = document.createElement('div');
-                el.className = 'kurdish-letter';
-                el.innerText = char;
-                const angle = (i / alphabet.length) * (Math.PI * 2);
-                const x = Math.cos(angle) * radius;
-                const y = Math.sin(angle) * radius;
-                
-                el.style.setProperty('--x', `${x}px`);
-                el.style.setProperty('--y', `${y}px`);
-                el.style.animationDelay = `${i * 0.05}s`;
-                orbit.appendChild(el);
+        function initEngine() {
+            width = canvas.width = sCanvas.width = window.innerWidth;
+            height = canvas.height = sCanvas.height = window.innerHeight;
+            const ring = document.getElementById('ring');
+            ring.innerHTML = '';
+            const kurdChars = "ئ ا ب پ ت ج چ ح خ د ر ز ژ س ش ع غ ف ڤ ق ك گ ل ل م ن و وو هـ ي ى".split(' ');
+            const originDist = Math.min(window.innerWidth * 0.4, 350);
+            kurdChars.forEach((char, i) => {
+                const span = document.createElement('span');
+                span.className = 'char';
+                span.innerText = char;
+                span.style.transformOrigin = `0 ${originDist}px`;
+                span.style.transform = `rotate(${i * (360/kurdChars.length)}deg)`;
+                ring.appendChild(span);
             });
         }
 
-        drawOrbit();
-        window.addEventListener('resize', drawOrbit);
-
-        const specials = ["Ç", "Ê", "Î", "Û", "Ş", "ڕ", "ۆ", "ێ"];
-        function createNeonLetter() {
-            const el = document.createElement('div');
-            el.className = 'floating-letter';
-            el.innerText = specials[Math.floor(Math.random() * specials.length)];
-            el.style.left = Math.random() * 90 + "vw";
-            el.style.top = Math.random() * 90 + "vh";
-            const size = Math.random() * (30 - 15) + 15;
-            el.style.fontSize = size + "px";
-            el.style.setProperty('--mx', (Math.random() - 0.5) * 400 + "px");
-            el.style.setProperty('--my', (Math.random() - 0.5) * 400 + "px");
-            document.body.appendChild(el);
-            setTimeout(() => el.remove(), 12000);
+        class SmokePart {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = height + 100;
+                this.sz = Math.random() * (width/10) + 50;
+                this.alpha = 0.5;
+                this.speed = Math.random() * 1 + 0.5;
+            }
+            update() { this.y -= this.speed; this.alpha -= 0.0008; }
+            draw() {
+                sCtx.fillStyle = `rgba(200, 200, 200, ${this.alpha})`;
+                sCtx.filter = 'blur(40px)';
+                sCtx.beginPath(); sCtx.arc(this.x, this.y, this.sz, 0, Math.PI*2); sCtx.fill();
+            }
         }
 
-        setInterval(createNeonLetter, 1500);
-
-        for(let i=0; i<25; i++) {
-            let p = document.createElement('div');
-            p.className = 'particle';
-            p.style.left = Math.random() * 100 + 'vw';
-            p.style.top = Math.random() * 100 + 'vh';
-            p.style.width = p.style.height = Math.random() * 3 + 'px';
-            document.body.appendChild(p);
+        function render() {
+            ctx.fillStyle = '#010811'; ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = "rgba(212, 175, 55, 0.3)";
+            for(let i=0; i<50; i++) {
+                ctx.beginPath();
+                ctx.arc(Math.random()*width, Math.random()*height, 1, 0, Math.PI*2);
+                ctx.fill();
+            }
+            if(smokeParticles.length > 0) {
+                sCtx.clearRect(0,0,width,height);
+                smokeParticles.forEach((sp, i) => {
+                    sp.update(); sp.draw();
+                    if(sp.alpha <= 0) smokeParticles.splice(i,1);
+                });
+            }
+            requestAnimationFrame(render);
         }
+
+        function ignite() {
+            document.getElementById('royalOverlay').style.opacity = '0';
+            setTimeout(() => document.getElementById('royalOverlay').remove(), 1000);
+            const audio = document.getElementById('bgm');
+            audio.play().catch(()=> console.log("Init required"));
+            let text = "21 Sibatê çi ye?", i = 0;
+            const timer = setInterval(() => {
+                document.getElementById('textTarget').textContent += text[i]; i++;
+                if(i >= text.length) { clearInterval(timer); setTimeout(proceed, 1200); }
+            }, 100);
+        }
+
+        function proceed() {
+            document.getElementById('introStage').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('royalContent').classList.add('show-now');
+                startFlagRain();
+                startSlideshow();
+                setTimeout(theGrandFinale, 22000); 
+            }, 1000);
+        }
+
+        function startSlideshow() {
+            let idx = 0;
+            slideInterval = setInterval(() => {
+                idx = (idx + 1) % phrases.length;
+                const h1 = document.getElementById('mainMsg');
+                const h2 = document.getElementById('subMsg');
+                h1.style.opacity = h2.style.opacity = '0';
+                setTimeout(() => {
+                    h1.innerText = phrases[idx].h1; h2.innerText = phrases[idx].h2;
+                    h1.style.opacity = h2.style.opacity = '1';
+                }, 1000);
+            }, 6000);
+        }
+
+        function theGrandFinale() {
+            clearInterval(flagInterval);
+            clearInterval(slideInterval);
+            document.getElementById('royalContent').classList.add('fade-out');
+            setInterval(() => { if(smokeParticles.length < 50) smokeParticles.push(new SmokePart()); }, 150);
+            setTimeout(() => { document.getElementById('designerTag').classList.add('designer-final'); }, 1000);
+            const audio = document.getElementById('bgm');
+            const fadeAudio = setInterval(() => {
+                if (audio.volume > 0.05) audio.volume -= 0.05;
+                else { audio.pause(); clearInterval(fadeAudio); }
+            }, 400);
+        }
+
+        function startFlagRain() {
+            flagInterval = setInterval(() => {
+                const f = document.createElement('div');
+                f.className = 'flag-particle';
+                f.innerHTML = `<div class="strip red"></div><div class="strip white"><div class="sun-disk"></div></div><div class="strip green"></div>`;
+                f.style.left = Math.random()*90 + 'vw';
+                const d = Math.random()*3 + 4;
+                f.style.animation = `fallAndRotate ${d}s linear forwards`;
+                document.body.appendChild(f);
+                setTimeout(() => f.remove(), d*1000);
+            }, 400);
+        }
+
+        window.addEventListener('resize', initEngine);
+        initEngine(); 
+        render();
     </script>
 </body>
 </html>
