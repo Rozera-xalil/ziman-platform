@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ziman Platform - International Mother Language Day</title>
+    <style>
+        :root {
+            --gold-primary: linear-gradient(135deg, #f9e29a 0%, #d4af37 50%, #a67c00 100%);
+            --bg-deep: #061626;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --neon-gold: rgba(212, 175, 55, 0.8);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg-deep);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* الخلفية المضيئة */
+        .background-shimmer {
+            position: absolute;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1a3a5a 0%, #061626 100%);
+            z-index: -2;
+        }
+
+        /* واجهة غوغل الزجاجية */
+        .google-stage {
+            position: absolute;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeOut 1s ease forwards 4s;
+        }
+
+        .google-logo { font-size: 50px; font-weight: bold; margin-bottom: 20px; display: flex; }
+        .google-logo span:nth-child(1) { color: #4285F4; }
+        .google-logo span:nth-child(2) { color: #EA4335; }
+        .google-logo span:nth-child(3) { color: #FBBC05; }
+        .google-logo span:nth-child(4) { color: #4285F4; }
+        .google-logo span:nth-child(5) { color: #34A853; }
+        .google-logo span:nth-child(6) { color: #EA4335; }
+
+        .search-bar {
+            width: 400px;
+            padding: 12px 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .search-bar::after {
+            content: "21 Sibatê çi ye..";
+            animation: typing 2s steps(12) forwards;
+            overflow: hidden; display: block; white-space: nowrap; width: 0;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            opacity: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 2s ease forwards 4.5s;
+            position: relative;
+        }
+
+        .kurdish-message {
+            text-align: center;
+            max-width: 600px;
+            z-index: 20;
+            background: var(--gold-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 32px;
+            font-weight: 800;
+            transition: opacity 1s ease-in-out;
+            filter: drop-shadow(0 0 15px rgba(212,175,55,0.4));
+        }
+
+        /* المدار المركزي */
+        .orbit-system {
+            position: absolute;
+            width: 580px; 
+            height: 580px;
+            animation: rotateFull 30s linear infinite;
+        }
+
+        .kurdish-letter {
+            position: absolute;
+            left: 50%; top: 50%;
+            font-size: 22px; font-weight: bold;
+            color: rgba(212, 175, 55, 0.7);
+            animation: dropIn 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        /* الأحرف المتطايرة المشعة (Neon Effect) */
+        .floating-letter {
+            position: absolute;
+            color: #fff9e6;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: -1;
+            text-shadow: 
+                0 0 10px var(--neon-gold),
+                0 0 20px var(--neon-gold),
+                0 0 40px rgba(212, 175, 55, 0.4);
+            animation: floatLetters 12s linear infinite;
+            filter: blur(0.3px);
+        }
+
+        /* الأنيميشن */
+        @keyframes typing { from { width: 0; } to { width: 100%; } }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes rotateFull { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        @keyframes dropIn {
+            0% { transform: translate(var(--x), -110vh); opacity: 0; }
+            100% { transform: translate(var(--x), var(--y)); opacity: 1; }
+        }
+
+        @keyframes floatLetters {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.5; }
+            85% { opacity: 0.5; }
+            100% { transform: translate(var(--mx), var(--my)) rotate(360deg); opacity: 0; }
+        }
+
+        .particle {
+            position: absolute;
+            background: #d4af37;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: floatBg 15s infinite;
+        }
+        @keyframes floatBg {
+            0% { transform: translateY(0); opacity: 0; }
+            50% { opacity: 0.2; }
+            100% { transform: translateY(-100vh); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-shimmer"></div>
+
+    <div class="google-stage">
+        <div class="google-logo">
+            <span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>
+        </div>
+        <div class="search-bar"></div>
+    </div>
+
+    <div class="main-content">
+        <h1 class="kurdish-message" id="message-text">
+            Roja Zimanê Dayîk li gelê kurd û li tevahî cîhanê pîroz be
+        </h1>
+        <div class="orbit-system" id="letterOrbit"></div>
+    </div>
+
+    <script>
+        // النصوص المتبادلة
+        const messages = [
+            "Roja Zimanê Dayîk li gelê kurd û li tevahî cîhanê pîroz be",
+            "ڕۆژی جیهانیی زمانی دایک لە هەموو کوردێک و تەواوی جیهان پیرۆز بێت"
+        ];
+        let msgIndex = 0;
+        const msgElement = document.getElementById('message-text');
+
+        // تبديل النص كل 7 ثواني
+        setInterval(() => {
+            msgElement.style.opacity = 0;
+            setTimeout(() => {
+                msgIndex = (msgIndex + 1) % messages.length;
+                msgElement.innerText = messages[msgIndex];
+                msgElement.style.opacity = 1;
+            }, 1000);
+        }, 7000);
+
+        // توليد أحرف المدار (31 حرف)
+        const alphabet = ["A","B","C","Ç","D","E","Ê","F","G","H","I","Î","J","K","L","M","N","O","P","Q","R","S","Ş","T","U","Û","V","W","X","Y","Z"];
+        const orbit = document.getElementById('letterOrbit');
+        const radius = 270; 
+
+        alphabet.forEach((char, i) => {
+            const el = document.createElement('div');
+            el.className = 'kurdish-letter';
+            el.innerText = char;
+            const angle = (i / alphabet.length) * (Math.PI * 2);
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+            el.style.setProperty('--x', `${x}px`);
+            el.style.setProperty('--y', `${y}px`);
+            el.style.animationDelay = `${i * 0.06}s`;
+            orbit.appendChild(el);
+        });
+
+        // توليد الأحرف المتطايرة المشعة
+        const specials = ["Ç", "Ê", "Î", "Û", "Ş", "ڕ", "ۆ", "ێ"];
+        function createNeonLetter() {
+            const el = document.createElement('div');
+            el.className = 'floating-letter';
+            el.innerText = specials[Math.floor(Math.random() * specials.length)];
+            
+            el.style.left = Math.random() * 100 + "vw";
+            el.style.top = Math.random() * 100 + "vh";
+            
+            const size = Math.random() * (50 - 20) + 20;
+            el.style.fontSize = size + "px";
+            
+            el.style.setProperty('--mx', (Math.random() - 0.5) * 600 + "px");
+            el.style.setProperty('--my', (Math.random() - 0.5) * 600 + "px");
+            
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 12000);
+        }
+
+        // إنشاء حرف مشع كل 1.5 ثانية لجعل الخلفية حيوية
+        setInterval(createNeonLetter, 15000 / 10); 
+
+        // جزيئات خفيفة
+        for(let i=0; i<30; i++) {
+            let p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.top = Math.random() * 100 + 'vh';
+            p.style.width = p.style.height = Math.random() * 3 + 'px';
+            document.body.appendChild(p);
+        }
+    </script>
+</body>
+</html>
